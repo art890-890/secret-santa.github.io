@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet">
     <!-- Canvas Confetti for celebratory reveal -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Gun.js for zero-config real-time P2P/Relay synchronization across devices -->
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 
     <style>
         :root {
@@ -71,7 +73,6 @@
             inset: -25%;
             width: 150%;
             height: 150%;
-            /* Diagonal tilted stripes: muted red, thin cream-gold divider, muted pine green */
             background: repeating-linear-gradient(
                 -14deg,
                 var(--bg-stripe-red) 0px,
@@ -131,7 +132,6 @@
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
         }
 
-        /* Inner subtle festive dashed/gold trim inside the white window */
         .festive-card::after {
             content: '';
             position: absolute;
@@ -163,7 +163,6 @@
             animation: floatTree 3.8s ease-in-out infinite;
         }
 
-        /* Top glossy highlight on the 3D badge */
         .tree-3d-pedestal::before {
             content: '';
             position: absolute;
@@ -210,7 +209,6 @@
         /* ========================================================= */
         /* 4. HOLIDAY BUTTONS WITH DISTINCT CONTRAST & ACCENTS       */
         /* ========================================================= */
-        /* Primary Festive Pine Green Button with Gold Border & Gloss */
         .btn-holiday-primary {
             position: relative;
             background: linear-gradient(180deg, #288863 0%, #1B684A 100%);
@@ -247,7 +245,6 @@
             box-shadow: 0 4px 0 #114732;
         }
 
-        /* Secondary Festive Button: Crisp Cream-White with Candy-Cane / Red Accent Border */
         .btn-holiday-secondary {
             position: relative;
             background: linear-gradient(180deg, #FFFFFF 0%, #FFF3EC 100%);
@@ -276,7 +273,6 @@
                 0 4px 8px -3px rgba(184, 34, 34, 0.22);
         }
 
-        /* Active Ready State Button */
         .btn-holiday-ready-active {
             background: linear-gradient(180deg, #FEF6E4 0%, #FCE8BE 100%);
             color: #7D5412;
@@ -292,7 +288,6 @@
             box-shadow: 0 2px 0 #B57D14;
         }
 
-        /* Candy Cane Accent Strip */
         .candy-divider {
             height: 6px;
             border-radius: 999px;
@@ -346,7 +341,6 @@
             }
         }
 
-        /* Countdown Pulse Animation */
         .countdown-number {
             animation: countPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             text-shadow: 0 8px 20px rgba(224, 53, 53, 0.28);
@@ -371,7 +365,6 @@
             }
         }
 
-        /* Roulette Viewport & Strip */
         .roulette-window {
             position: relative;
             height: 92px;
@@ -425,7 +418,6 @@
             user-select: none;
         }
 
-        /* Privacy Blur Toggle */
         .secret-blur {
             filter: blur(14px);
             user-select: none;
@@ -437,7 +429,6 @@
             transition: filter 0.35s ease;
         }
 
-        /* Custom Scrollbar */
         .players-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -472,7 +463,6 @@
         <!-- SCREEN 1: WELCOME / HOME                                  -->
         <!-- ========================================================= -->
         <section id="screen-home" class="festive-card p-7 sm:p-9 text-center screen-section">
-            <!-- Volumetric 3D Christmas Tree Emoji Icon -->
             <div class="tree-3d-pedestal" aria-hidden="true">
                 <span class="tree-3d-emoji">🎄</span>
             </div>
@@ -617,7 +607,6 @@
         <!-- SCREEN 4: LOBBY WAITING ROOM                              -->
         <!-- ========================================================= -->
         <section id="screen-lobby" class="festive-card p-6 sm:p-8 hidden screen-section">
-            <!-- Header with Leave Button & Lobby Badge -->
             <div class="flex items-center justify-between mb-4">
                 <button id="btnLeaveLobby" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#B82222] hover:bg-[#FEEAEA] transition-colors cursor-pointer py-1.5 px-3 rounded-xl border border-[#F5C2C2] bg-[#FFF7F7]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -721,7 +710,6 @@
 
                 <!-- Roulette Slot Window -->
                 <div class="relative mb-6">
-                    <!-- Pointer Triangles -->
                     <div class="absolute -left-3 top-1/2 -translate-y-1/2 z-10 text-[#E03535] drop-shadow">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6 4l10 6-10 6V4z"/>
@@ -756,7 +744,6 @@
                         </p>
                     </div>
 
-                    <!-- Privacy Hide/Show Button & Back to Home -->
                     <div class="pt-1">
                         <button id="btnFinishToHome" class="w-full py-3.5 px-6 rounded-2xl font-extrabold text-sm btn-holiday-primary flex items-center justify-center gap-2 cursor-pointer">
                             <span>В главное меню</span>
@@ -769,20 +756,7 @@
 
     </main>
 
-    <!-- Firebase SDK (Modular v11.6.1) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            getDoc,
-            updateDoc,
-            onSnapshot,
-            deleteField
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         // =========================================================================
         // 1. WINTER BLIZZARD SNOWSTORM ANIMATION (DEPTH LAYERS + GUSTY WIND)
         // =========================================================================
@@ -797,10 +771,9 @@
                 height = canvas.height = window.innerHeight;
             });
 
-            // Create multi-layered snow particles for rich winter blizzard depth
             const totalFlakes = Math.min(185, Math.max(95, Math.floor(width / 7.5)));
             const flakes = Array.from({ length: totalFlakes }, () => {
-                const layer = Math.random(); // 0 = far background, 1 = close foreground
+                const layer = Math.random();
                 const isForeground = layer > 0.78;
                 const isMidground = layer > 0.35 && layer <= 0.78;
 
@@ -822,7 +795,6 @@
             function renderBlizzard() {
                 ctx.clearRect(0, 0, width, height);
 
-                // Dynamic gusty diagonal wind blowing mostly left-to-right with waves
                 windTime += 0.012;
                 const baseWind = 2.4 + Math.sin(windTime) * 1.15 + Math.cos(windTime * 2.3) * 0.55;
 
@@ -831,7 +803,6 @@
                     f.y += f.speedY;
                     f.x += baseWind * f.windFactor + Math.sin(f.swayPhase) * 0.85;
 
-                    // Wrap seamlessly around screen edges
                     if (f.y > height + 16) {
                         f.y = -16;
                         f.x = Math.random() * (width + 240) - 160;
@@ -846,7 +817,6 @@
                     ctx.save();
                     ctx.beginPath();
                     if (f.blur > 0) {
-                        // Soft radial glow for close out-of-focus snowflakes
                         const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.8);
                         grad.addColorStop(0, `rgba(255, 255, 255, ${f.opacity})`);
                         grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
@@ -867,7 +837,7 @@
         })();
 
         // =========================================================================
-        // 2. TOAST NOTIFICATION SYSTEM (NO ALERT/CONFIRM)
+        // 2. TOAST NOTIFICATION SYSTEM
         // =========================================================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
@@ -894,55 +864,56 @@
         }
 
         // =========================================================================
-        // 3. FIREBASE INITIALIZATION & AUTHENTICATION
+        // 3. ZERO-CONFIG CLOUD SYNC INITIALIZATION (GUN.JS RELAYS)
         // =========================================================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'secret-santa-holiday';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const APP_NAMESPACE = 'secret_santa_holiday_v2026_global';
+        const RELAY_PEERS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://relay.peer.ooo/gun',
+            'https://peer.wallie.io/gun'
+        ];
 
-        let db = null;
-        let auth = null;
-        let currentUser = null;
+        let gun = null;
         let isCloudReady = false;
 
-        // Per-tab unique player ID so even two tabs on the same browser can play together
-        const playerId = 'player_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+        // Per-tab unique player ID so different devices & tabs work independently
+        const playerId = 'p_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
 
         // App State
         let currentLobbyCode = null;
-        let unsubscribeLobby = null;
-        let lobbyDataCache = null;
+        let lobbyNodeRef = null;
+        let playersNodeRef = null;
+        let lobbyState = {
+            meta: null,
+            players: {},
+            assignments: {}
+        };
         let gameSequenceStarted = false;
+        let renderDebounceTimer = null;
 
-        async function initFirebase() {
+        function initCloudSync() {
             const statusDot = document.getElementById('statusDot');
             const statusText = document.getElementById('statusText');
 
-            if (!firebaseConfig) {
+            if (typeof Gun === 'undefined') {
                 statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-                statusText.textContent = 'Ошибка конфигурации Firebase';
+                statusText.textContent = 'Не удалось загрузить модуль сети';
                 return;
             }
 
             try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+                gun = Gun({
+                    peers: RELAY_PEERS,
+                    localStorage: false
+                });
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
                 isCloudReady = true;
                 statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#1E6F50]';
                 statusText.textContent = 'Онлайн-синхронизация готова';
             } catch (err) {
-                console.error('Firebase init error:', err);
+                console.error('Cloud init error:', err);
                 statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
                 statusText.textContent = 'Ошибка подключения к сети';
-                showToast('Не удалось подключиться к серверу', 'error');
             }
         }
 
@@ -968,12 +939,33 @@
             }
         }
 
-        function getLobbyDocRef(code) {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', code);
+        function getLobbyNode(code) {
+            return gun.get(APP_NAMESPACE).get('lobbies').get(code);
         }
 
         function generateSixDigitCode() {
             return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // Helper to read single node once with timeout
+        function readNodeOnce(node, timeoutMs = 2200) {
+            return new Promise((resolve) => {
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        resolve(null);
+                    }
+                }, timeoutMs);
+
+                node.once((data) => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(data || null);
+                    }
+                });
+            });
         }
 
         // =========================================================================
@@ -1001,7 +993,6 @@
             btn.addEventListener('click', () => showScreen('home'));
         });
 
-        // Allow only digits in 6-digit code input
         const inputLobbyCode = document.getElementById('inputLobbyCode');
         inputLobbyCode.addEventListener('input', () => {
             inputLobbyCode.value = inputLobbyCode.value.replace(/\D/g, '').slice(0, 6);
@@ -1024,34 +1015,41 @@
 
             try {
                 let code = generateSixDigitCode();
-                let lobbyRef = getLobbyDocRef(code);
-                let existing = await getDoc(lobbyRef);
+                let lobbyNode = getLobbyNode(code);
+                let existing = await readNodeOnce(lobbyNode.get('meta'), 900);
 
                 let attempts = 0;
-                while (existing.exists() && attempts < 5) {
+                while (existing && existing.code && attempts < 4) {
                     code = generateSixDigitCode();
-                    lobbyRef = getLobbyDocRef(code);
-                    existing = await getDoc(lobbyRef);
+                    lobbyNode = getLobbyNode(code);
+                    existing = await readNodeOnce(lobbyNode.get('meta'), 900);
                     attempts++;
                 }
 
-                const initialData = {
+                const metaData = {
                     code,
                     hostId: playerId,
                     status: 'waiting',
-                    createdAt: Date.now(),
-                    players: {
-                        [playerId]: {
-                            id: playerId,
-                            name: hostName,
-                            ready: false,
-                            joinedAt: Date.now()
-                        }
-                    },
+                    createdAt: Date.now()
+                };
+
+                const hostPlayer = {
+                    id: playerId,
+                    name: hostName,
+                    ready: false,
+                    active: true,
+                    joinedAt: Date.now()
+                };
+
+                lobbyNode.get('meta').put(metaData);
+                lobbyNode.get('players').get(playerId).put(hostPlayer);
+
+                lobbyState = {
+                    meta: metaData,
+                    players: { [playerId]: hostPlayer },
                     assignments: {}
                 };
 
-                await setDoc(lobbyRef, initialData);
                 subscribeToLobby(code);
                 showToast('Лобби создано!', 'success');
             } catch (err) {
@@ -1082,31 +1080,37 @@
 
             const btn = document.getElementById('btnSubmitJoin');
             btn.disabled = true;
-            btn.textContent = 'Подключаемся...';
+            btn.textContent = 'Ищем лобби...';
 
             try {
-                const lobbyRef = getLobbyDocRef(code);
-                const snap = await getDoc(lobbyRef);
+                const lobbyNode = getLobbyNode(code);
+                const meta = await readNodeOnce(lobbyNode.get('meta'), 2500);
 
-                if (!snap.exists()) {
+                if (!meta || !meta.code) {
                     showToast('Лобби с таким кодом не найдено', 'error');
                     return;
                 }
 
-                const data = snap.data();
-                if (data.status !== 'waiting') {
+                if (meta.status !== 'waiting') {
                     showToast('Жеребьёвка в этом лобби уже началась', 'error');
                     return;
                 }
 
-                await updateDoc(lobbyRef, {
-                    [`players.${playerId}`]: {
-                        id: playerId,
-                        name: playerName,
-                        ready: false,
-                        joinedAt: Date.now()
-                    }
-                });
+                const newPlayer = {
+                    id: playerId,
+                    name: playerName,
+                    ready: false,
+                    active: true,
+                    joinedAt: Date.now()
+                };
+
+                lobbyNode.get('players').get(playerId).put(newPlayer);
+
+                lobbyState = {
+                    meta,
+                    players: { [playerId]: newPlayer },
+                    assignments: {}
+                };
 
                 subscribeToLobby(code);
                 showToast('Вы присоединились к лобби!', 'success');
@@ -1119,54 +1123,101 @@
             }
         });
 
-        // Real-time Firestore listener
-        function subscribeToLobby(code) {
-            if (unsubscribeLobby) {
-                unsubscribeLobby();
+        function scheduleLobbyRender() {
+            if (renderDebounceTimer) clearTimeout(renderDebounceTimer);
+            renderDebounceTimer = setTimeout(() => {
+                if (!currentLobbyCode || !lobbyState.meta) return;
+
+                if (lobbyState.meta.status === 'waiting') {
+                    renderLobbyRoom();
+                } else if (lobbyState.meta.status === 'started' && !gameSequenceStarted) {
+                    // Wait until assignments JSON is available
+                    const parsedAssignments = parseAssignments(lobbyState.meta.assignmentsJson);
+                    if (parsedAssignments && parsedAssignments[playerId]) {
+                        lobbyState.assignments = parsedAssignments;
+                        gameSequenceStarted = true;
+                        startSecretSantaSequence();
+                    }
+                }
+            }, 60);
+        }
+
+        function parseAssignments(jsonStr) {
+            if (!jsonStr) return null;
+            try {
+                return JSON.parse(jsonStr);
+            } catch {
+                return null;
             }
+        }
+
+        // Real-time Gun.js listener
+        function subscribeToLobby(code) {
+            detachListeners();
 
             currentLobbyCode = code;
             gameSequenceStarted = false;
             document.getElementById('displayLobbyCode').textContent = code;
             showScreen('lobby');
+            renderLobbyRoom();
 
-            const lobbyRef = getLobbyDocRef(code);
-            unsubscribeLobby = onSnapshot(
-                lobbyRef,
-                (snapshot) => {
-                    if (!snapshot.exists()) {
-                        showToast('Лобби было закрыто организатором', 'info');
+            lobbyNodeRef = getLobbyNode(code);
+            playersNodeRef = lobbyNodeRef.get('players');
+
+            // Listen to lobby metadata & status
+            lobbyNodeRef.get('meta').on((metaData) => {
+                if (!metaData || !currentLobbyCode) return;
+                lobbyState.meta = {
+                    ...(lobbyState.meta || {}),
+                    ...metaData
+                };
+                scheduleLobbyRender();
+            });
+
+            // Listen to players map updates in real time
+            playersNodeRef.map().on((playerData, pKey) => {
+                if (!currentLobbyCode || !pKey) return;
+                if (!playerData || playerData.active === false) {
+                    delete lobbyState.players[pKey];
+                    if (pKey === playerId) {
                         cleanupAndGoHome();
                         return;
                     }
-
-                    const data = snapshot.data();
-                    lobbyDataCache = data;
-
-                    if (!data.players || !data.players[playerId]) {
-                        cleanupAndGoHome();
-                        return;
-                    }
-
-                    if (data.status === 'waiting') {
-                        renderLobbyRoom(data);
-                    } else if (data.status === 'started' && !gameSequenceStarted) {
-                        gameSequenceStarted = true;
-                        startSecretSantaSequence(data);
-                    }
-                },
-                (err) => {
-                    console.error('Snapshot listener error:', err);
-                    showToast('Потеряна связь с лобби', 'error');
+                } else {
+                    lobbyState.players[pKey] = {
+                        id: playerData.id || pKey,
+                        name: playerData.name || 'Участник',
+                        ready: Boolean(playerData.ready),
+                        active: true,
+                        joinedAt: playerData.joinedAt || Date.now()
+                    };
                 }
-            );
+                scheduleLobbyRender();
+            });
         }
 
-        function renderLobbyRoom(data) {
-            const playersMap = data.players || {};
-            const players = Object.values(playersMap).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        function detachListeners() {
+            if (lobbyNodeRef) {
+                lobbyNodeRef.get('meta').off();
+            }
+            if (playersNodeRef) {
+                playersNodeRef.map().off();
+            }
+            lobbyNodeRef = null;
+            playersNodeRef = null;
+        }
+
+        function renderLobbyRoom() {
+            const meta = lobbyState.meta;
+            if (!meta) return;
+
+            const playersMap = lobbyState.players || {};
+            const players = Object.values(playersMap)
+                .filter((p) => p && p.active !== false)
+                .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
             const me = playersMap[playerId];
-            const isHost = data.hostId === playerId;
+            const isHost = meta.hostId === playerId;
 
             const readyCount = players.filter((p) => p.ready).length;
             document.getElementById('playerCount').textContent = players.length;
@@ -1177,7 +1228,7 @@
 
             players.forEach((p) => {
                 const isMe = p.id === playerId;
-                const isPlayerHost = p.id === data.hostId;
+                const isPlayerHost = p.id === meta.hostId;
 
                 const row = document.createElement('div');
                 row.className = `flex items-center justify-between p-3 rounded-2xl border-2 transition-all ${
@@ -1256,7 +1307,7 @@
                 if (players.length < 2) {
                     hostHintText.textContent = 'Пригласите ещё хотя бы 1 друга по коду выше';
                 } else if (!allReady) {
-                    hostHintText.textContent = 'Ожидаем, пока все участники нажмут «Готово»';
+                    hostHintText.textContent = 'Ожидаем, пока все участники нажать «Готово»';
                 } else {
                     hostHintText.textContent = 'Все готовы! Можно начинать жеребьёвку 🎉';
                 }
@@ -1266,24 +1317,34 @@
         }
 
         // Toggle Ready Status
-        document.getElementById('btnToggleReady').addEventListener('click', async () => {
-            if (!currentLobbyCode || !lobbyDataCache) return;
-            const me = lobbyDataCache.players?.[playerId];
+        document.getElementById('btnToggleReady').addEventListener('click', () => {
+            if (!currentLobbyCode || !gun) return;
+            const me = lobbyState.players?.[playerId];
             if (!me) return;
 
-            try {
-                await updateDoc(getLobbyDocRef(currentLobbyCode), {
-                    [`players.${playerId}.ready`]: !me.ready
-                });
-            } catch (err) {
-                console.error('Toggle ready error:', err);
-                showToast('Не удалось обновить статус', 'error');
-            }
+            const nextReady = !me.ready;
+            me.ready = nextReady;
+            renderLobbyRoom();
+
+            getLobbyNode(currentLobbyCode)
+                .get('players')
+                .get(playerId)
+                .put({ ready: nextReady });
         });
 
-        // Copy 6-digit Lobby Code (iframe-safe execCommand fallback)
-        document.getElementById('btnCopyCode').addEventListener('click', () => {
+        // Copy 6-digit Lobby Code
+        document.getElementById('btnCopyCode').addEventListener('click', async () => {
             if (!currentLobbyCode) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(currentLobbyCode);
+                    showToast(`Код ${currentLobbyCode} скопирован!`, 'success');
+                    return;
+                }
+            } catch {
+                // Fallback below
+            }
+
             const tempInput = document.createElement('input');
             tempInput.value = currentLobbyCode;
             document.body.appendChild(tempInput);
@@ -1291,34 +1352,27 @@
             try {
                 document.execCommand('copy');
                 showToast(`Код ${currentLobbyCode} скопирован!`, 'success');
-            } catch (err) {
+            } catch {
                 showToast('Не удалось скопировать код', 'error');
             }
             document.body.removeChild(tempInput);
         });
 
         // Leave Lobby
-        document.getElementById('btnLeaveLobby').addEventListener('click', async () => {
-            const code = currentLobbyCode;
-            if (code && db) {
-                try {
-                    await updateDoc(getLobbyDocRef(code), {
-                        [`players.${playerId}`]: deleteField()
-                    });
-                } catch (err) {
-                    console.error('Leave error:', err);
-                }
+        document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+            if (currentLobbyCode && gun) {
+                getLobbyNode(currentLobbyCode)
+                    .get('players')
+                    .get(playerId)
+                    .put({ active: false });
             }
             cleanupAndGoHome();
         });
 
         function cleanupAndGoHome() {
-            if (unsubscribeLobby) {
-                unsubscribeLobby();
-                unsubscribeLobby = null;
-            }
+            detachListeners();
             currentLobbyCode = null;
-            lobbyDataCache = null;
+            lobbyState = { meta: null, players: {}, assignments: {} };
             gameSequenceStarted = false;
             showScreen('home');
         }
@@ -1341,7 +1395,6 @@
             }
 
             if (!isValid) {
-                // Deterministic cyclic shift fallback guarantees zero self-matches
                 for (let i = 0; i < playerIds.length; i++) {
                     receivers[i] = playerIds[(i + 1) % playerIds.length];
                 }
@@ -1354,34 +1407,36 @@
             return assignments;
         }
 
-        document.getElementById('btnStartGame').addEventListener('click', async () => {
-            if (!currentLobbyCode || !lobbyDataCache) return;
-            const players = Object.values(lobbyDataCache.players || {});
+        document.getElementById('btnStartGame').addEventListener('click', () => {
+            if (!currentLobbyCode || !gun) return;
+            const players = Object.values(lobbyState.players || {}).filter((p) => p && p.active !== false);
             if (players.length < 2) return;
 
             const btn = document.getElementById('btnStartGame');
             btn.disabled = true;
 
-            try {
-                const playerIds = players.map((p) => p.id);
-                const assignments = generateSecretDerangement(playerIds);
+            const playerIds = players.map((p) => p.id);
+            const assignments = generateSecretDerangement(playerIds);
+            const assignmentsJson = JSON.stringify(assignments);
 
-                await updateDoc(getLobbyDocRef(currentLobbyCode), {
-                    status: 'started',
-                    assignments,
-                    startedAt: Date.now()
-                });
-            } catch (err) {
-                console.error('Start game error:', err);
-                showToast('Ошибка при запуске жеребьёвки', 'error');
-                btn.disabled = false;
-            }
+            // Save snapshot of player names inside meta as backup in case a peer lags
+            const namesMap = {};
+            players.forEach((p) => {
+                namesMap[p.id] = p.name;
+            });
+
+            getLobbyNode(currentLobbyCode).get('meta').put({
+                status: 'started',
+                assignmentsJson,
+                namesJson: JSON.stringify(namesMap),
+                startedAt: Date.now()
+            });
         });
 
         // =========================================================================
         // 7. COUNTDOWN (3 -> 2 -> 1) & SECRET ROULETTE ANIMATION
         // =========================================================================
-        function startSecretSantaSequence(data) {
+        function startSecretSantaSequence() {
             showScreen('game');
 
             const phaseCountdown = document.getElementById('phaseCountdown');
@@ -1407,12 +1462,12 @@
                     countdownDigit.classList.add('countdown-number');
                 } else {
                     clearInterval(timer);
-                    launchRouletteSpin(data);
+                    launchRouletteSpin();
                 }
             }, 950);
         }
 
-        function launchRouletteSpin(data) {
+        function launchRouletteSpin() {
             const phaseCountdown = document.getElementById('phaseCountdown');
             const phaseRoulette = document.getElementById('phaseRoulette');
             const resultRevealBox = document.getElementById('resultRevealBox');
@@ -1425,15 +1480,20 @@
             rouletteHeader.textContent = 'Крутим рулетку...';
             rouletteSubheader.textContent = 'Определяем, для кого вы станете Тайным Сантой';
 
-            const playersMap = data.players || {};
-            const targetId = data.assignments?.[playerId];
-            const targetPlayer = playersMap[targetId];
-            const targetName = targetPlayer ? targetPlayer.name : 'Таинственный друг';
+            const playersMap = lobbyState.players || {};
+            const backupNames = parseAssignments(lobbyState.meta?.namesJson) || {};
+            const targetId = lobbyState.assignments?.[playerId];
+            const targetName = playersMap[targetId]?.name || backupNames[targetId] || 'Таинственный друг';
 
-            // Only show OTHER players' names in the roulette reel (never own name)
-            const otherNames = Object.values(playersMap)
-                .filter((p) => p.id !== playerId)
-                .map((p) => p.name);
+            const otherNames = Object.entries(backupNames)
+                .filter(([id]) => id !== playerId)
+                .map(([, name]) => name);
+
+            if (otherNames.length === 0) {
+                Object.values(playersMap).forEach((p) => {
+                    if (p.id !== playerId) otherNames.push(p.name);
+                });
+            }
 
             const pool = otherNames.length > 0 ? otherNames : [targetName];
             const itemHeight = 92;
@@ -1457,7 +1517,6 @@
                 rouletteStrip.appendChild(slot);
             }
 
-            // Trigger smooth deceleration spin
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     const targetOffset = -(landingIndex * itemHeight);
@@ -1466,7 +1525,6 @@
                 });
             });
 
-            // Reveal final result card after spin finishes
             setTimeout(() => {
                 rouletteHeader.textContent = 'Жеребьёвка завершена!';
                 rouletteSubheader.textContent = 'Запомните имя вашего получателя подарка';
@@ -1484,13 +1542,12 @@
             }, 4550);
         }
 
-        // Return to Main Menu
         document.getElementById('btnFinishToHome').addEventListener('click', () => {
             cleanupAndGoHome();
         });
 
-        // Boot Firebase on load
-        initFirebase();
+        // Boot Cloud Sync on load
+        initCloudSync();
     </script>
 </body>
 </html>
