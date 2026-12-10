@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайный Санта — Новогодняя игра</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebratory reveal -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Gun.js for zero-config real-time P2P/Relay synchronization across devices -->
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+
+    <style>
+        :root {
+            /* Muted Festive Background Stripes */
+            --bg-stripe-red: #B85D5B;
+            --bg-stripe-green: #4A7868;
+            --bg-stripe-cream: #E6D8C3;
+
+            /* Bright Crisp Card & Border Accents */
+            --card-white: #FFFDFB;
+            --border-bright-red: #E03535;
+            --border-bright-red-dark: #B82222;
+
+            /* Festive Controls */
+            --pine-rich: #1E6F50;
+            --pine-dark: #14523A;
+            --gold-accent: #E2A93B;
+            --gold-light: #F9E3A8;
+            --text-dark: #1E2926;
+            --text-muted: #586964;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #3A5D50;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-festive {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ========================================================= */
+        /* 1. DIAGONAL FESTIVE STRIPED BACKGROUND WITH BLUR          */
+        /* ========================================================= */
+        .festive-stripes-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: #3A5D50;
+        }
+
+        .festive-stripes-pattern {
+            position: absolute;
+            inset: -25%;
+            width: 150%;
+            height: 150%;
+            background: repeating-linear-gradient(
+                -14deg,
+                var(--bg-stripe-red) 0px,
+                var(--bg-stripe-red) 76px,
+                var(--bg-stripe-cream) 76px,
+                var(--bg-stripe-cream) 84px,
+                var(--bg-stripe-green) 84px,
+                var(--bg-stripe-green) 160px,
+                var(--bg-stripe-cream) 160px,
+                var(--bg-stripe-cream) 168px
+            );
+            filter: blur(14px) saturate(0.88);
+            transform: scale(1.06);
+            animation: subtleStripeSway 22s ease-in-out infinite alternate;
+        }
+
+        .festive-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle at center,
+                rgba(25, 35, 32, 0.12) 0%,
+                rgba(20, 30, 27, 0.45) 100%
+            );
+        }
+
+        @keyframes subtleStripeSway {
+            0% {
+                transform: scale(1.06) translate(0px, 0px) rotate(0deg);
+            }
+            100% {
+                transform: scale(1.09) translate(-18px, 12px) rotate(1.5deg);
+            }
+        }
+
+        /* Blizzard Snowflakes Canvas */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ========================================================= */
+        /* 2. CRISP WHITE CARDS WITH BRIGHT RED FESTIVE BORDER       */
+        /* ========================================================= */
+        .festive-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F5 100%);
+            border: 3.5px solid var(--border-bright-red);
+            border-radius: 2rem;
+            box-shadow:
+                0 24px 55px -12px rgba(15, 23, 20, 0.48),
+                0 8px 20px -4px rgba(224, 53, 53, 0.35),
+                inset 0 2px 0 rgba(255, 255, 255, 1),
+                inset 0 -3px 10px rgba(224, 53, 53, 0.06);
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .festive-card::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 1.55rem;
+            border: 1.5px solid rgba(226, 169, 59, 0.35);
+            pointer-events: none;
+        }
+
+        /* ========================================================= */
+        /* 3. 3D VOLUMETRIC CHRISTMAS TREE EMOJI ICON                */
+        /* ========================================================= */
+        .tree-3d-pedestal {
+            position: relative;
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 1.25rem;
+            border-radius: 2rem;
+            background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FFF3E2 55%, #F7DFC2 100%);
+            border: 2.5px solid #F2C97D;
+            box-shadow:
+                0 14px 28px -8px rgba(184, 34, 34, 0.25),
+                0 6px 12px -4px rgba(30, 111, 80, 0.2),
+                inset 0 4px 8px rgba(255, 255, 255, 0.95),
+                inset 0 -6px 12px rgba(226, 169, 59, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatTree 3.8s ease-in-out infinite;
+        }
+
+        .tree-3d-pedestal::before {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: 14px;
+            right: 14px;
+            height: 26px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+
+        .tree-3d-emoji {
+            font-size: 4.1rem;
+            line-height: 1;
+            display: inline-block;
+            transform-style: preserve-3d;
+            filter:
+                drop-shadow(0 8px 6px rgba(20, 82, 58, 0.32))
+                drop-shadow(0 2px 0px #14523A)
+                drop-shadow(0 0 14px rgba(249, 227, 168, 0.85));
+            animation: swayTreeEmoji 3.8s ease-in-out infinite;
+            user-select: none;
+        }
+
+        @keyframes floatTree {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        @keyframes swayTreeEmoji {
+            0%, 100% {
+                transform: rotate(-3deg) scale(1);
+            }
+            50% {
+                transform: rotate(3.5deg) scale(1.04);
+            }
+        }
+
+        /* ========================================================= */
+        /* 4. HOLIDAY BUTTONS WITH DISTINCT CONTRAST & ACCENTS       */
+        /* ========================================================= */
+        .btn-holiday-primary {
+            position: relative;
+            background: linear-gradient(180deg, #288863 0%, #1B684A 100%);
+            color: #FFFFFF;
+            border: 2px solid #E5B24C;
+            box-shadow:
+                0 6px 0 #114732,
+                0 12px 22px -6px rgba(17, 71, 50, 0.45),
+                inset 0 2px 1px rgba(255, 255, 255, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-holiday-primary:hover:not(:disabled) {
+            background: linear-gradient(180deg, #2E9970 0%, #1F7554 100%);
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #114732,
+                0 16px 26px -6px rgba(17, 71, 50, 0.52),
+                inset 0 2px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-holiday-primary:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #114732,
+                0 5px 10px -4px rgba(17, 71, 50, 0.4);
+        }
+
+        .btn-holiday-primary:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 0 #114732;
+        }
+
+        .btn-holiday-secondary {
+            position: relative;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF3EC 100%);
+            color: #B82222;
+            border: 2.5px solid #E03535;
+            box-shadow:
+                0 5px 0 #B82222,
+                0 10px 20px -6px rgba(184, 34, 34, 0.22),
+                inset 0 2px 0 #FFFFFF;
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-holiday-secondary:hover:not(:disabled) {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFE7DF 100%);
+            transform: translateY(-2px);
+            box-shadow:
+                0 7px 0 #B82222,
+                0 14px 24px -6px rgba(184, 34, 34, 0.28),
+                inset 0 2px 0 #FFFFFF;
+        }
+
+        .btn-holiday-secondary:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow:
+                0 2px 0 #B82222,
+                0 4px 8px -3px rgba(184, 34, 34, 0.22);
+        }
+
+        .btn-holiday-ready-active {
+            background: linear-gradient(180deg, #FEF6E4 0%, #FCE8BE 100%);
+            color: #7D5412;
+            border: 2.5px solid #D99B26;
+            box-shadow:
+                0 5px 0 #B57D14,
+                0 10px 18px -6px rgba(181, 125, 20, 0.25);
+            transition: all 0.18s ease;
+        }
+
+        .btn-holiday-ready-active:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #B57D14;
+        }
+
+        .candy-divider {
+            height: 6px;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #E03535 0px,
+                #E03535 10px,
+                #FFFFFF 10px,
+                #FFFFFF 20px,
+                #1E6F50 20px,
+                #1E6F50 30px,
+                #FFFFFF 30px,
+                #FFFFFF 40px
+            );
+            opacity: 0.85;
+        }
+
+        /* ========================================================= */
+        /* 5. INPUTS, ROULETTE & ANIMATIONS                          */
+        /* ========================================================= */
+        .input-holiday {
+            background: #FFFDFB;
+            border: 2px solid #D7C7B2;
+            border-radius: 1.15rem;
+            color: var(--text-dark);
+            box-shadow: inset 0 2px 5px rgba(30, 41, 38, 0.06);
+            transition: all 0.22s ease;
+        }
+
+        .input-holiday:focus {
+            outline: none;
+            background: #FFFFFF;
+            border-color: #E03535;
+            box-shadow:
+                0 0 0 4px rgba(224, 53, 53, 0.14),
+                inset 0 1px 3px rgba(30, 41, 38, 0.04);
+        }
+
+        .screen-section {
+            animation: screenEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes screenEnter {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .countdown-number {
+            animation: countPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-shadow: 0 8px 20px rgba(224, 53, 53, 0.28);
+        }
+
+        @keyframes countPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.35) rotate(-10deg);
+            }
+            35% {
+                opacity: 1;
+                transform: scale(1.14) rotate(2deg);
+            }
+            75% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.38);
+            }
+        }
+
+        .roulette-window {
+            position: relative;
+            height: 92px;
+            overflow: hidden;
+            border-radius: 1.35rem;
+            background: linear-gradient(180deg, #FFF7EE 0%, #FFFFFF 50%, #FFF7EE 100%);
+            border: 3px solid #E2A93B;
+            box-shadow:
+                inset 0 10px 18px -6px rgba(30, 41, 38, 0.12),
+                inset 0 -10px 18px -6px rgba(30, 41, 38, 0.12),
+                0 10px 22px -6px rgba(226, 169, 59, 0.35);
+        }
+
+        .roulette-window::before,
+        .roulette-window::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 20px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .roulette-window::before {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(255, 247, 238, 0.95), transparent);
+        }
+
+        .roulette-window::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(255, 247, 238, 0.95), transparent);
+        }
+
+        .roulette-strip {
+            display: flex;
+            flex-direction: column;
+            will-change: transform;
+        }
+
+        .roulette-item {
+            height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1.25rem;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            text-align: center;
+            user-select: none;
+        }
+
+        .secret-blur {
+            filter: blur(14px);
+            user-select: none;
+            transition: filter 0.35s ease;
+        }
+
+        .secret-clear {
+            filter: blur(0px);
+            transition: filter 0.35s ease;
+        }
+
+        .players-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .players-scroll::-webkit-scrollbar-track {
+            background: #F4EDE4;
+            border-radius: 999px;
+        }
+        .players-scroll::-webkit-scrollbar-thumb {
+            background: #D96B66;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Diagonal Blurred Festive Striped Background -->
+    <div class="festive-stripes-wrapper">
+        <div class="festive-stripes-pattern"></div>
+        <div class="festive-vignette"></div>
+    </div>
+
+    <!-- Winter Blizzard Canvas -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Floating Toast Notification -->
+    <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+    <!-- Main Application Container -->
+    <main class="relative z-10 w-full max-w-md mx-auto">
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 1: WELCOME / HOME                                  -->
+        <!-- ========================================================= -->
+        <section id="screen-home" class="festive-card p-7 sm:p-9 text-center screen-section">
+            <div class="tree-3d-pedestal" aria-hidden="true">
+                <span class="tree-3d-emoji">🎄</span>
+            </div>
+
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase bg-[#FEEAEA] text-[#C82323] border border-[#F5B7B7] mb-3">
+                ✨ Новогодний обмен подарками
+            </span>
+
+            <h1 class="font-festive text-3xl sm:text-4xl font-extrabold text-[#1E2926] tracking-tight mb-2.5">
+                Тайный Санта
+            </h1>
+
+            <p class="text-[#586964] text-sm sm:text-base font-medium leading-relaxed mb-6">
+                Создайте праздничное лобби, пригласите друзей по 6-значному коду и узнайте, кому вы подарите новогоднее чудо!
+            </p>
+
+            <div class="candy-divider mb-6"></div>
+
+            <div class="space-y-4">
+                <button id="btnGoCreate" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base btn-holiday-primary flex items-center justify-center gap-2.5 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    <span>Создать лобби</span>
+                </button>
+
+                <button id="btnGoJoin" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base btn-holiday-secondary flex items-center justify-center gap-2.5 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                    </svg>
+                    <span>Присоединиться к лобби</span>
+                </button>
+            </div>
+
+            <!-- Connection Status Indicator -->
+            <div id="connectionStatus" class="mt-6 pt-3 border-t border-[#EFE5D8] flex items-center justify-center gap-2 text-xs font-bold text-[#586964]">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="statusText">Подключение к облаку...</span>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: CREATE LOBBY                                    -->
+        <!-- ========================================================= -->
+        <section id="screen-create" class="festive-card p-7 sm:p-9 hidden screen-section">
+            <button data-back="home" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#B82222] hover:text-[#E03535] bg-[#FFF2F2] px-3 py-1.5 rounded-xl border border-[#F5C2C2] transition-colors mb-5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+                <span>Назад</span>
+            </button>
+
+            <h2 class="font-festive text-2xl sm:text-3xl font-extrabold text-[#1E2926] mb-2">
+                Новое лобби
+            </h2>
+            <p class="text-[#586964] text-sm font-medium mb-6">
+                Введите ваше имя, чтобы создать комнату и получить 6-значный код приглашения.
+            </p>
+
+            <form id="formCreateLobby" class="space-y-5">
+                <div>
+                    <label for="inputHostName" class="block text-xs font-extrabold uppercase tracking-wider text-[#1E6F50] mb-2">
+                        Ваше имя
+                    </label>
+                    <input
+                        type="text"
+                        id="inputHostName"
+                        maxlength="24"
+                        placeholder="Например: Анна"
+                        required
+                        autocomplete="off"
+                        class="w-full px-4 py-3.5 text-base font-bold input-holiday"
+                    >
+                </div>
+
+                <button type="submit" id="btnSubmitCreate" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base btn-holiday-primary cursor-pointer">
+                    🎄 Создать и получить код
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3: JOIN LOBBY                                      -->
+        <!-- ========================================================= -->
+        <section id="screen-join" class="festive-card p-7 sm:p-9 hidden screen-section">
+            <button data-back="home" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#B82222] hover:text-[#E03535] bg-[#FFF2F2] px-3 py-1.5 rounded-xl border border-[#F5C2C2] transition-colors mb-5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+                <span>Назад</span>
+            </button>
+
+            <h2 class="font-festive text-2xl sm:text-3xl font-extrabold text-[#1E2926] mb-2">
+                Вход в лобби
+            </h2>
+            <p class="text-[#586964] text-sm font-medium mb-6">
+                Введите 6-значный код, который создал организатор, и ваше имя.
+            </p>
+
+            <form id="formJoinLobby" class="space-y-4">
+                <div>
+                    <label for="inputLobbyCode" class="block text-xs font-extrabold uppercase tracking-wider text-[#C82323] mb-2">
+                        Код лобби (6 цифр)
+                    </label>
+                    <input
+                        type="text"
+                        id="inputLobbyCode"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        placeholder="000000"
+                        required
+                        autocomplete="off"
+                        class="w-full px-4 py-3.5 text-center text-2xl font-black tracking-[0.35em] text-[#1E6F50] input-holiday"
+                    >
+                </div>
+
+                <div>
+                    <label for="inputPlayerName" class="block text-xs font-extrabold uppercase tracking-wider text-[#1E6F50] mb-2">
+                        Ваше имя
+                    </label>
+                    <input
+                        type="text"
+                        id="inputPlayerName"
+                        maxlength="24"
+                        placeholder="Например: Максим"
+                        required
+                        autocomplete="off"
+                        class="w-full px-4 py-3.5 text-base font-bold input-holiday"
+                    >
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="btnSubmitJoin" class="w-full py-4 px-6 rounded-2xl font-extrabold text-base btn-holiday-primary cursor-pointer">
+                        🎁 Войти в лобби
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 4: LOBBY WAITING ROOM                              -->
+        <!-- ========================================================= -->
+        <section id="screen-lobby" class="festive-card p-6 sm:p-8 hidden screen-section">
+            <div class="flex items-center justify-between mb-4">
+                <button id="btnLeaveLobby" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#B82222] hover:bg-[#FEEAEA] transition-colors cursor-pointer py-1.5 px-3 rounded-xl border border-[#F5C2C2] bg-[#FFF7F7]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                    </svg>
+                    <span>Выйти</span>
+                </button>
+
+                <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full bg-[#E8F5EF] text-[#1E6F50] border border-[#B5DEC9]">
+                    🎄 Комната ожидания
+                </span>
+            </div>
+
+            <!-- 6-Digit Lobby Code Display Box -->
+            <div class="bg-[#FFF8EE] border-2 border-[#E2A93B] rounded-2xl p-4 text-center mb-5 shadow-sm">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-[#9A6B16] mb-1">
+                    Код вашего лобби
+                </p>
+                <div class="flex items-center justify-center gap-3">
+                    <span id="displayLobbyCode" class="text-3xl sm:text-4xl font-black tracking-[0.22em] text-[#C82323] select-all pl-2">
+                        ------
+                    </span>
+                    <button id="btnCopyCode" title="Скопировать код" class="p-2.5 rounded-xl bg-[#E03535] hover:bg-[#C82323] text-white shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="text-[11px] font-semibold text-[#6E6254] mt-1.5">
+                    Отправьте этот код друзьям, чтобы они зашли со своих устройств
+                </p>
+            </div>
+
+            <!-- Players Header -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="text-sm font-extrabold text-[#1E2926]">
+                    Участники (<span id="playerCount">0</span>)
+                </h3>
+                <span id="readyCounterText" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#E8F5EF] text-[#1E6F50]">
+                    Готовы: 0/0
+                </span>
+            </div>
+
+            <!-- Live Players List -->
+            <div id="playersList" class="space-y-2.5 max-h-56 overflow-y-auto players-scroll pr-1 mb-6">
+                <!-- Dynamically rendered player cards -->
+            </div>
+
+            <!-- Player Actions -->
+            <div class="space-y-4">
+                <button id="btnToggleReady" class="w-full py-3.5 px-6 rounded-2xl font-extrabold text-base btn-holiday-secondary flex items-center justify-center gap-2 cursor-pointer">
+                    <span id="btnReadyIcon">✨</span>
+                    <span id="btnReadyLabel">Готово</span>
+                </button>
+
+                <!-- Host Only Start Button -->
+                <div id="hostControls" class="hidden pt-1">
+                    <button id="btnStartGame" disabled class="w-full py-4 px-6 rounded-2xl font-extrabold text-base btn-holiday-primary flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎅 Начать жеребьёвку</span>
+                    </button>
+                    <p id="hostHintText" class="text-center text-xs font-bold text-[#586964] mt-2.5">
+                        Нужно минимум 2 участника, и все должны нажать «Готово»
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 5: COUNTDOWN & SECRET ROULETTE REVEAL              -->
+        <!-- ========================================================= -->
+        <section id="screen-game" class="festive-card p-7 sm:p-9 text-center hidden screen-section">
+
+            <!-- Phase A: 3 - 2 - 1 Countdown -->
+            <div id="phaseCountdown" class="py-10">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-[#E8F5EF] text-[#1E6F50] border border-[#B5DEC9] text-xs font-extrabold uppercase tracking-widest mb-5">
+                    Новогодняя магия начинается
+                </span>
+                <div class="h-36 flex items-center justify-center">
+                    <div id="countdownDigit" class="font-festive text-8xl sm:text-9xl font-black text-[#E03535] countdown-number">
+                        3
+                    </div>
+                </div>
+                <p class="text-xs font-bold text-[#586964] mt-6">
+                    Перемешиваем имена участников в тайне от всех...
+                </p>
+            </div>
+
+            <!-- Phase B: Roulette Spin & Secret Result -->
+            <div id="phaseRoulette" class="hidden">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FEEAEA] text-[#C82323] border border-[#F5B7B7] text-xs font-extrabold mb-4">
+                    <span>🤫</span>
+                    <span>Секретно — только на вашем экране</span>
+                </div>
+
+                <h2 id="rouletteHeader" class="font-festive text-2xl sm:text-3xl font-extrabold text-[#1E2926] mb-2">
+                    Крутим рулетку...
+                </h2>
+                <p id="rouletteSubheader" class="text-sm font-medium text-[#586964] mb-6">
+                    Определяем, для кого вы станете Тайным Сантой
+                </p>
+
+                <!-- Roulette Slot Window -->
+                <div class="relative mb-6">
+                    <div class="absolute -left-3 top-1/2 -translate-y-1/2 z-10 text-[#E03535] drop-shadow">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M6 4l10 6-10 6V4z"/>
+                        </svg>
+                    </div>
+                    <div class="absolute -right-3 top-1/2 -translate-y-1/2 z-10 text-[#E03535] drop-shadow">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M14 4L4 10l10 6V4z"/>
+                        </svg>
+                    </div>
+
+                    <div id="rouletteWindow" class="roulette-window">
+                        <div id="rouletteStrip" class="roulette-strip">
+                            <!-- Dynamically populated names -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-Spin Secret Reveal Card -->
+                <div id="resultRevealBox" class="hidden space-y-5 animate-[screenEnter_0.5s_ease_forwards]">
+                    <div class="bg-gradient-to-br from-[#FFF8EB] via-[#FFFFFF] to-[#EDF8F2] border-2 border-[#E2A93B] rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-[#9A6B16] mb-1">
+                            🎁 Вы дарите подарок для:
+                        </p>
+                        <div id="secretRecipientWrapper" class="secret-clear py-1.5">
+                            <p id="secretRecipientName" class="font-festive text-3xl sm:text-4xl font-extrabold text-[#1E6F50] break-words">
+                                —
+                            </p>
+                        </div>
+                        <p class="text-xs font-semibold text-[#586964] mt-2">
+                            Никто из других игроков не видит, кто вам выпал!
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btnFinishToHome" class="w-full py-3.5 px-6 rounded-2xl font-extrabold text-sm btn-holiday-primary flex items-center justify-center gap-2 cursor-pointer">
+                            <span>В главное меню</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. WINTER BLIZZARD SNOWSTORM ANIMATION (DEPTH LAYERS + GUSTY WIND)
+        // =========================================================================
+        (function initSnowBlizzard() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const totalFlakes = Math.min(185, Math.max(95, Math.floor(width / 7.5)));
+            const flakes = Array.from({ length: totalFlakes }, () => {
+                const layer = Math.random();
+                const isForeground = layer > 0.78;
+                const isMidground = layer > 0.35 && layer <= 0.78;
+
+                return {
+                    x: Math.random() * (width + 200) - 100,
+                    y: Math.random() * height,
+                    r: isForeground ? (Math.random() * 3.4 + 2.8) : isMidground ? (Math.random() * 2.1 + 1.4) : (Math.random() * 1.3 + 0.7),
+                    speedY: isForeground ? (Math.random() * 2.8 + 2.2) : isMidground ? (Math.random() * 1.9 + 1.3) : (Math.random() * 1.1 + 0.7),
+                    windFactor: isForeground ? 1.45 : isMidground ? 1.0 : 0.65,
+                    opacity: isForeground ? (Math.random() * 0.35 + 0.6) : isMidground ? (Math.random() * 0.35 + 0.45) : (Math.random() * 0.3 + 0.25),
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: Math.random() * 0.03 + 0.015,
+                    blur: isForeground ? 2.5 : 0
+                };
+            });
+
+            let windTime = 0;
+
+            function renderBlizzard() {
+                ctx.clearRect(0, 0, width, height);
+
+                windTime += 0.012;
+                const baseWind = 2.4 + Math.sin(windTime) * 1.15 + Math.cos(windTime * 2.3) * 0.55;
+
+                for (const f of flakes) {
+                    f.swayPhase += f.swaySpeed;
+                    f.y += f.speedY;
+                    f.x += baseWind * f.windFactor + Math.sin(f.swayPhase) * 0.85;
+
+                    if (f.y > height + 16) {
+                        f.y = -16;
+                        f.x = Math.random() * (width + 240) - 160;
+                    }
+                    if (f.x > width + 40) {
+                        f.x = -30;
+                        f.y = Math.random() * height;
+                    } else if (f.x < -40) {
+                        f.x = width + 30;
+                    }
+
+                    ctx.save();
+                    ctx.beginPath();
+                    if (f.blur > 0) {
+                        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.8);
+                        grad.addColorStop(0, `rgba(255, 255, 255, ${f.opacity})`);
+                        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2);
+                    } else {
+                        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(renderBlizzard);
+            }
+
+            renderBlizzard();
+        })();
+
+        // =========================================================================
+        // 2. TOAST NOTIFICATION SYSTEM
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                info: 'bg-white text-[#1E2926] border-[#E2A93B]',
+                success: 'bg-[#1E6F50] text-white border-[#F9E3A8]',
+                error: 'bg-[#E03535] text-white border-white'
+            };
+
+            toast.className = `px-4 py-3 rounded-2xl shadow-xl border-2 text-sm font-extrabold text-center transition-all duration-300 transform -translate-y-3 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('-translate-y-3', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('-translate-y-3', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =========================================================================
+        // 3. ZERO-CONFIG CLOUD SYNC INITIALIZATION (GUN.JS RELAYS)
+        // =========================================================================
+        const APP_NAMESPACE = 'secret_santa_holiday_v2026_global';
+        const RELAY_PEERS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://relay.peer.ooo/gun',
+            'https://peer.wallie.io/gun'
+        ];
+
+        let gun = null;
+        let isCloudReady = false;
+
+        // Per-tab unique player ID so different devices & tabs work independently
+        const playerId = 'p_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+
+        // App State
+        let currentLobbyCode = null;
+        let lobbyNodeRef = null;
+        let playersNodeRef = null;
+        let lobbyState = {
+            meta: null,
+            players: {},
+            assignments: {}
+        };
+        let gameSequenceStarted = false;
+        let renderDebounceTimer = null;
+
+        function initCloudSync() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            if (typeof Gun === 'undefined') {
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                statusText.textContent = 'Не удалось загрузить модуль сети';
+                return;
+            }
+
+            try {
+                gun = Gun({
+                    peers: RELAY_PEERS,
+                    localStorage: false
+                });
+
+                isCloudReady = true;
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#1E6F50]';
+                statusText.textContent = 'Онлайн-синхронизация готова';
+            } catch (err) {
+                console.error('Cloud init error:', err);
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                statusText.textContent = 'Ошибка подключения к сети';
+            }
+        }
+
+        // =========================================================================
+        // 4. SCREEN NAVIGATION & HELPERS
+        // =========================================================================
+        const screens = {
+            home: document.getElementById('screen-home'),
+            create: document.getElementById('screen-create'),
+            join: document.getElementById('screen-join'),
+            lobby: document.getElementById('screen-lobby'),
+            game: document.getElementById('screen-game')
+        };
+
+        function showScreen(screenKey) {
+            Object.values(screens).forEach((el) => el.classList.add('hidden'));
+            const target = screens[screenKey];
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('screen-section');
+                void target.offsetWidth;
+                target.classList.add('screen-section');
+            }
+        }
+
+        function getLobbyNode(code) {
+            return gun.get(APP_NAMESPACE).get('lobbies').get(code);
+        }
+
+        function generateSixDigitCode() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // Poll/wait for lobby metadata across relays up to maxWaitMs
+        function waitForLobbyMeta(code, maxWaitMs = 7000) {
+            return new Promise((resolve) => {
+                const metaNode = getLobbyNode(code).get('meta');
+                let resolved = false;
+
+                const finish = (val) => {
+                    if (!resolved) {
+                        resolved = true;
+                        clearTimeout(timer);
+                        clearInterval(poll);
+                        resolve(val || null);
+                    }
+                };
+
+                metaNode.on((data) => {
+                    if (data && data.code === code) {
+                        finish(data);
+                    }
+                });
+
+                const poll = setInterval(() => {
+                    metaNode.once((data) => {
+                        if (data && data.code === code) {
+                            finish(data);
+                        }
+                    });
+                }, 600);
+
+                const timer = setTimeout(() => {
+                    finish(null);
+                }, maxWaitMs);
+            });
+        }
+
+        // =========================================================================
+        // 5. LOBBY CREATION, JOINING & REAL-TIME SYNC
+        // =========================================================================
+        document.getElementById('btnGoCreate').addEventListener('click', () => {
+            if (!isCloudReady) {
+                showToast('Подождите, идёт подключение...', 'info');
+                return;
+            }
+            showScreen('create');
+            setTimeout(() => document.getElementById('inputHostName').focus(), 100);
+        });
+
+        document.getElementById('btnGoJoin').addEventListener('click', () => {
+            if (!isCloudReady) {
+                showToast('Подождите, идёт подключение...', 'info');
+                return;
+            }
+            showScreen('join');
+            setTimeout(() => document.getElementById('inputLobbyCode').focus(), 100);
+        });
+
+        document.querySelectorAll('[data-back="home"]').forEach((btn) => {
+            btn.addEventListener('click', () => showScreen('home'));
+        });
+
+        const inputLobbyCode = document.getElementById('inputLobbyCode');
+        inputLobbyCode.addEventListener('input', () => {
+            inputLobbyCode.value = inputLobbyCode.value.replace(/\D/g, '').slice(0, 6);
+        });
+
+        // Create Lobby Submit
+        document.getElementById('formCreateLobby').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isCloudReady) return;
+
+            const hostName = document.getElementById('inputHostName').value.trim();
+            if (!hostName) {
+                showToast('Пожалуйста, введите ваше имя', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitCreate');
+            btn.disabled = true;
+            btn.textContent = 'Создаём лобби...';
+
+            try {
+                const code = generateSixDigitCode();
+                const lobbyNode = getLobbyNode(code);
+
+                const metaData = {
+                    code,
+                    hostId: playerId,
+                    status: 'waiting',
+                    createdAt: Date.now()
+                };
+
+                const hostPlayer = {
+                    id: playerId,
+                    name: hostName,
+                    ready: false,
+                    active: true,
+                    joinedAt: Date.now()
+                };
+
+                lobbyNode.get('meta').put(metaData);
+                lobbyNode.get('players').get(playerId).put(hostPlayer);
+
+                lobbyState = {
+                    meta: metaData,
+                    players: { [playerId]: hostPlayer },
+                    assignments: {}
+                };
+
+                subscribeToLobby(code);
+                showToast('Лобби создано!', 'success');
+            } catch (err) {
+                console.error('Create lobby error:', err);
+                showToast('Ошибка при создании лобби', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🎄 Создать и получить код';
+            }
+        });
+
+        // Join Lobby Submit
+        document.getElementById('formJoinLobby').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isCloudReady) return;
+
+            const code = document.getElementById('inputLobbyCode').value.trim();
+            const playerName = document.getElementById('inputPlayerName').value.trim();
+
+            if (!/^\d{6}$/.test(code)) {
+                showToast('Введите корректный 6-значный код', 'error');
+                return;
+            }
+            if (!playerName) {
+                showToast('Пожалуйста, введите ваше имя', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitJoin');
+            btn.disabled = true;
+            btn.textContent = 'Ищем лобби в сети...';
+
+            try {
+                const meta = await waitForLobbyMeta(code, 7500);
+
+                if (!meta || !meta.code) {
+                    showToast('Не удалось найти лобби по коду — проверьте код или попробуйте ещё раз', 'error');
+                    return;
+                }
+
+                if (meta.status !== 'waiting') {
+                    showToast('Жеребьёвка в этом лобби уже началась', 'error');
+                    return;
+                }
+
+                const lobbyNode = getLobbyNode(code);
+                const newPlayer = {
+                    id: playerId,
+                    name: playerName,
+                    ready: false,
+                    active: true,
+                    joinedAt: Date.now()
+                };
+
+                lobbyNode.get('players').get(playerId).put(newPlayer);
+
+                lobbyState = {
+                    meta,
+                    players: { [playerId]: newPlayer },
+                    assignments: {}
+                };
+
+                subscribeToLobby(code);
+                showToast('Вы присоединились к лобби!', 'success');
+            } catch (err) {
+                console.error('Join lobby error:', err);
+                showToast('Не удалось войти в лобби', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🎁 Войти в лобби';
+            }
+        });
+
+        function scheduleLobbyRender() {
+            if (renderDebounceTimer) clearTimeout(renderDebounceTimer);
+            renderDebounceTimer = setTimeout(() => {
+                if (!currentLobbyCode || !lobbyState.meta) return;
+
+                if (lobbyState.meta.status === 'waiting') {
+                    renderLobbyRoom();
+                } else if (lobbyState.meta.status === 'started' && !gameSequenceStarted) {
+                    const parsedAssignments = parseAssignments(lobbyState.meta.assignmentsJson);
+                    if (parsedAssignments && parsedAssignments[playerId]) {
+                        lobbyState.assignments = parsedAssignments;
+                        gameSequenceStarted = true;
+                        startSecretSantaSequence();
+                    }
+                }
+            }, 60);
+        }
+
+        function parseAssignments(jsonStr) {
+            if (!jsonStr) return null;
+            try {
+                return JSON.parse(jsonStr);
+            } catch {
+                return null;
+            }
+        }
+
+        // Real-time Gun.js listener
+        function subscribeToLobby(code) {
+            detachListeners();
+
+            currentLobbyCode = code;
+            gameSequenceStarted = false;
+            document.getElementById('displayLobbyCode').textContent = code;
+            showScreen('lobby');
+            renderLobbyRoom();
+
+            lobbyNodeRef = getLobbyNode(code);
+            playersNodeRef = lobbyNodeRef.get('players');
+
+            lobbyNodeRef.get('meta').on((metaData) => {
+                if (!metaData || !currentLobbyCode) return;
+                lobbyState.meta = {
+                    ...(lobbyState.meta || {}),
+                    ...metaData
+                };
+                scheduleLobbyRender();
+            });
+
+            playersNodeRef.map().on((playerData, pKey) => {
+                if (!currentLobbyCode || !pKey) return;
+                if (!playerData || playerData.active === false) {
+                    delete lobbyState.players[pKey];
+                    if (pKey === playerId) {
+                        cleanupAndGoHome();
+                        return;
+                    }
+                } else {
+                    lobbyState.players[pKey] = {
+                        id: playerData.id || pKey,
+                        name: playerData.name || 'Участник',
+                        ready: Boolean(playerData.ready),
+                        active: true,
+                        joinedAt: playerData.joinedAt || Date.now()
+                    };
+                }
+                scheduleLobbyRender();
+            });
+        }
+
+        function detachListeners() {
+            if (lobbyNodeRef) {
+                lobbyNodeRef.get('meta').off();
+            }
+            if (playersNodeRef) {
+                playersNodeRef.map().off();
+            }
+            lobbyNodeRef = null;
+            playersNodeRef = null;
+        }
+
+        function renderLobbyRoom() {
+            const meta = lobbyState.meta;
+            if (!meta) return;
+
+            const playersMap = lobbyState.players || {};
+            const players = Object.values(playersMap)
+                .filter((p) => p && p.active !== false)
+                .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+            const me = playersMap[playerId];
+            const isHost = meta.hostId === playerId;
+
+            const readyCount = players.filter((p) => p.ready).length;
+            document.getElementById('playerCount').textContent = players.length;
+            document.getElementById('readyCounterText').textContent = `Готовы: ${readyCount}/${players.length}`;
+
+            const listEl = document.getElementById('playersList');
+            listEl.innerHTML = '';
+
+            players.forEach((p) => {
+                const isMe = p.id === playerId;
+                const isPlayerHost = p.id === meta.hostId;
+
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-2xl border-2 transition-all ${
+                    p.ready
+                        ? 'bg-[#EDF8F2] border-[#78C29F]'
+                        : 'bg-white border-[#EAE0D5]'
+                }`;
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2.5 min-w-0';
+
+                const avatar = document.createElement('div');
+                avatar.className = `w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                    isPlayerHost
+                        ? 'bg-[#FDE9C2] text-[#9A6B16] border border-[#E2A93B]'
+                        : 'bg-[#FEEAEA] text-[#C82323] border border-[#F5B7B7]'
+                }`;
+                avatar.textContent = isPlayerHost ? '👑' : (p.name || '?').charAt(0).toUpperCase();
+
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'truncate';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-extrabold text-sm text-[#1E2926]';
+                nameSpan.textContent = p.name;
+                nameWrap.appendChild(nameSpan);
+
+                if (isMe) {
+                    const youTag = document.createElement('span');
+                    youTag.className = 'ml-1.5 text-[11px] font-extrabold text-[#1E6F50]';
+                    youTag.textContent = '(Вы)';
+                    nameWrap.appendChild(youTag);
+                }
+
+                left.appendChild(avatar);
+                left.appendChild(nameWrap);
+
+                const badge = document.createElement('span');
+                badge.className = `text-xs font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
+                    p.ready
+                        ? 'bg-[#1E6F50] text-white'
+                        : 'bg-[#F5EFE8] text-[#7A6F64]'
+                }`;
+                badge.textContent = p.ready ? '✓ Готов' : 'Ожидание';
+
+                row.appendChild(left);
+                row.appendChild(badge);
+                listEl.appendChild(row);
+            });
+
+            // Update Ready Toggle Button
+            const btnReady = document.getElementById('btnToggleReady');
+            const btnReadyIcon = document.getElementById('btnReadyIcon');
+            const btnReadyLabel = document.getElementById('btnReadyLabel');
+
+            if (me && me.ready) {
+                btnReady.className = 'w-full py-3.5 px-6 rounded-2xl font-extrabold text-base btn-holiday-ready-active flex items-center justify-center gap-2 cursor-pointer';
+                btnReadyIcon.textContent = '✅';
+                btnReadyLabel.textContent = 'Вы готовы (нажмите, чтобы отменить)';
+            } else {
+                btnReady.className = 'w-full py-3.5 px-6 rounded-2xl font-extrabold text-base btn-holiday-secondary flex items-center justify-center gap-2 cursor-pointer';
+                btnReadyIcon.textContent = '✨';
+                btnReadyLabel.textContent = 'Готово';
+            }
+
+            // Host Controls
+            const hostControls = document.getElementById('hostControls');
+            const btnStartGame = document.getElementById('btnStartGame');
+            const hostHintText = document.getElementById('hostHintText');
+
+            if (isHost) {
+                hostControls.classList.remove('hidden');
+                const allReady = players.length >= 2 && readyCount === players.length;
+                btnStartGame.disabled = !allReady;
+
+                if (players.length < 2) {
+                    hostHintText.textContent = 'Пригласите ещё хотя бы 1 друга по коду выше';
+                } else if (!allReady) {
+                    hostHintText.textContent = 'Ожидаем, пока все участники нажмут «Готово»';
+                } else {
+                    hostHintText.textContent = 'Все готовы! Можно начинать жеребьёвку 🎉';
+                }
+            } else {
+                hostControls.classList.add('hidden');
+            }
+        }
+
+        // Toggle Ready Status
+        document.getElementById('btnToggleReady').addEventListener('click', () => {
+            if (!currentLobbyCode || !gun) return;
+            const me = lobbyState.players?.[playerId];
+            if (!me) return;
+
+            const nextReady = !me.ready;
+            me.ready = nextReady;
+            renderLobbyRoom();
+
+            getLobbyNode(currentLobbyCode)
+                .get('players')
+                .get(playerId)
+                .put({ ready: nextReady });
+        });
+
+        // Copy 6-digit Lobby Code
+        document.getElementById('btnCopyCode').addEventListener('click', async () => {
+            if (!currentLobbyCode) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(currentLobbyCode);
+                    showToast(`Код ${currentLobbyCode} скопирован!`, 'success');
+                    return;
+                }
+            } catch {
+                // Fallback below
+            }
+
+            const tempInput = document.createElement('input');
+            tempInput.value = currentLobbyCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Код ${currentLobbyCode} скопирован!`, 'success');
+            } catch {
+                showToast('Не удалось скопировать код', 'error');
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // Leave Lobby
+        document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+            if (currentLobbyCode && gun) {
+                getLobbyNode(currentLobbyCode)
+                    .get('players')
+                    .get(playerId)
+                    .put({ active: false });
+            }
+            cleanupAndGoHome();
+        });
+
+        function cleanupAndGoHome() {
+            detachListeners();
+            currentLobbyCode = null;
+            lobbyState = { meta: null, players: {}, assignments: {} };
+            gameSequenceStarted = false;
+            showScreen('home');
+        }
+
+        // =========================================================================
+        // 6. DERANGEMENT ALGORITHM (GUARANTEED NO SELF-ASSIGNMENT) & START GAME
+        // =========================================================================
+        function generateSecretDerangement(playerIds) {
+            const receivers = [...playerIds];
+            let isValid = false;
+            let guard = 0;
+
+            while (!isValid && guard < 200) {
+                for (let i = receivers.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+                }
+                isValid = playerIds.every((giverId, idx) => giverId !== receivers[idx]);
+                guard++;
+            }
+
+            if (!isValid) {
+                for (let i = 0; i < playerIds.length; i++) {
+                    receivers[i] = playerIds[(i + 1) % playerIds.length];
+                }
+            }
+
+            const assignments = {};
+            playerIds.forEach((giverId, idx) => {
+                assignments[giverId] = receivers[idx];
+            });
+            return assignments;
+        }
+
+        document.getElementById('btnStartGame').addEventListener('click', () => {
+            if (!currentLobbyCode || !gun) return;
+            const players = Object.values(lobbyState.players || {}).filter((p) => p && p.active !== false);
+            if (players.length < 2) return;
+
+            const btn = document.getElementById('btnStartGame');
+            btn.disabled = true;
+
+            const playerIds = players.map((p) => p.id);
+            const assignments = generateSecretDerangement(playerIds);
+            const assignmentsJson = JSON.stringify(assignments);
+
+            const namesMap = {};
+            players.forEach((p) => {
+                namesMap[p.id] = p.name;
+            });
+
+            getLobbyNode(currentLobbyCode).get('meta').put({
+                status: 'started',
+                assignmentsJson,
+                namesJson: JSON.stringify(namesMap),
+                startedAt: Date.now()
+            });
+        });
+
+        // =========================================================================
+        // 7. COUNTDOWN (3 -> 2 -> 1) & SECRET ROULETTE ANIMATION
+        // =========================================================================
+        function startSecretSantaSequence() {
+            showScreen('game');
+
+            const phaseCountdown = document.getElementById('phaseCountdown');
+            const phaseRoulette = document.getElementById('phaseRoulette');
+            const resultRevealBox = document.getElementById('resultRevealBox');
+            const countdownDigit = document.getElementById('countdownDigit');
+
+            phaseCountdown.classList.remove('hidden');
+            phaseRoulette.classList.add('hidden');
+            resultRevealBox.classList.add('hidden');
+
+            document.getElementById('secretRecipientWrapper').className = 'secret-clear py-1.5';
+
+            let count = 3;
+            countdownDigit.textContent = String(count);
+
+            const timer = setInterval(() => {
+                count--;
+                if (count >= 1) {
+                    countdownDigit.textContent = String(count);
+                    countdownDigit.classList.remove('countdown-number');
+                    void countdownDigit.offsetWidth;
+                    countdownDigit.classList.add('countdown-number');
+                } else {
+                    clearInterval(timer);
+                    launchRouletteSpin();
+                }
+            }, 950);
+        }
+
+        function launchRouletteSpin() {
+            const phaseCountdown = document.getElementById('phaseCountdown');
+            const phaseRoulette = document.getElementById('phaseRoulette');
+            const resultRevealBox = document.getElementById('resultRevealBox');
+            const rouletteStrip = document.getElementById('rouletteStrip');
+            const rouletteHeader = document.getElementById('rouletteHeader');
+            const rouletteSubheader = document.getElementById('rouletteSubheader');
+
+            phaseCountdown.classList.add('hidden');
+            phaseRoulette.classList.remove('hidden');
+            rouletteHeader.textContent = 'Крутим рулетку...';
+            rouletteSubheader.textContent = 'Определяем, для кого вы станете Тайным Сантой';
+
+            const playersMap = lobbyState.players || {};
+            const backupNames = parseAssignments(lobbyState.meta?.namesJson) || {};
+            const targetId = lobbyState.assignments?.[playerId];
+            const targetName = playersMap[targetId]?.name || backupNames[targetId] || 'Таинственный друг';
+
+            const otherNames = Object.entries(backupNames)
+                .filter(([id]) => id !== playerId)
+                .map(([, name]) => name);
+
+            if (otherNames.length === 0) {
+                Object.values(playersMap).forEach((p) => {
+                    if (p.id !== playerId) otherNames.push(p.name);
+                });
+            }
+
+            const pool = otherNames.length > 0 ? otherNames : [targetName];
+            const itemHeight = 92;
+            const totalSlots = 32;
+            const landingIndex = totalSlots - 3;
+
+            rouletteStrip.innerHTML = '';
+            rouletteStrip.style.transition = 'none';
+            rouletteStrip.style.transform = 'translateY(0px)';
+
+            for (let i = 0; i < totalSlots; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'roulette-item';
+                if (i === landingIndex) {
+                    slot.textContent = `🎁 ${targetName}`;
+                    slot.classList.add('text-[#1E6F50]');
+                } else {
+                    const randomName = pool[Math.floor(Math.random() * pool.length)];
+                    slot.textContent = randomName;
+                }
+                rouletteStrip.appendChild(slot);
+            }
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const targetOffset = -(landingIndex * itemHeight);
+                    rouletteStrip.style.transition = 'transform 4.3s cubic-bezier(0.12, 0.85, 0.18, 1)';
+                    rouletteStrip.style.transform = `translateY(${targetOffset}px)`;
+                });
+            });
+
+            setTimeout(() => {
+                rouletteHeader.textContent = 'Жеребьёвка завершена!';
+                rouletteSubheader.textContent = 'Запомните имя вашего получателя подарка';
+                document.getElementById('secretRecipientName').textContent = targetName;
+                resultRevealBox.classList.remove('hidden');
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 75,
+                        spread: 75,
+                        origin: { y: 0.62 },
+                        colors: ['#E03535', '#1E6F50', '#E2A93B', '#FFFFFF', '#F9E3A8']
+                    });
+                }
+            }, 4550);
+        }
+
+        document.getElementById('btnFinishToHome').addEventListener('click', () => {
+            cleanupAndGoHome();
+        });
+
+        // Boot Cloud Sync on load
+        initCloudSync();
+    </script>
+</body>
+</html>
